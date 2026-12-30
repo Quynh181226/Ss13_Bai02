@@ -14,6 +14,23 @@ import {db} from './db.js';
 
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const port = Number(process.env.PORT) || 5191;
+const MAX_BODY_BYTES = 16 * 1024;
+const MAX_TITLE_LENGTH = 120;
+const MAX_OWNER_LENGTH = 60;
+
+const readBody = async (request, maxBytes = MAX_BODY_BYTES) => {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of request) {
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    total += buf.length;
+    if (total > maxBytes) {
+      return {tooLarge: true, raw: ''};
+    }
+    chunks.push(buf);
+  }
+  return {tooLarge: false, raw: Buffer.concat(chunks).toString('utf8')};
+};
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -106,8 +123,10 @@ createServer(async (request, response) => {
   }
 
   if (request.method === 'POST' && url.pathname === '/api/bookings') {
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const {tooLarge, raw} = await readBody(request);
+    if (tooLarge) {
+      return send(response, 413, {error: 'Dữ liệu gửi lên quá lớn (tối đa 16 KB)'});
+    }
     let body;
     try {
       body = JSON.parse(raw) || {};
@@ -135,6 +154,12 @@ createServer(async (request, response) => {
     const room = parsedRoomId ? db.prepare('SELECT id FROM rooms WHERE id = ?').get(parsedRoomId) : null;
     if (!room || !isFilled(owner) || !isFilled(title) || !isValidDate || !isValidTimeRange(startTime, endTime)) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+    }
+    if (title.trim().length > MAX_TITLE_LENGTH) {
+      return send(response, 400, {error: `Tiêu đề cuộc họp tối đa ${MAX_TITLE_LENGTH} ký tự`});
+    }
+    if (owner.trim().length > MAX_OWNER_LENGTH) {
+      return send(response, 400, {error: `Tên người đặt tối đa ${MAX_OWNER_LENGTH} ký tự`});
     }
 
     const clashStmt = db.prepare(
@@ -204,8 +229,10 @@ createServer(async (request, response) => {
   const cancelMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/cancel$/);
   if ((request.method === 'PATCH' || request.method === 'POST') && cancelMatch) {
     const bookingId = Number(cancelMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const {tooLarge, raw} = await readBody(request);
+    if (tooLarge) {
+      return send(response, 413, {error: 'Dữ liệu gửi lên quá lớn (tối đa 16 KB)'});
+    }
     let scope = 'single';
     if (raw.trim()) {
       let parsed;
@@ -254,8 +281,10 @@ createServer(async (request, response) => {
   const rescheduleMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/reschedule$/);
   if (request.method === 'PATCH' && rescheduleMatch) {
     const bookingId = Number(rescheduleMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const {tooLarge, raw} = await readBody(request);
+    if (tooLarge) {
+      return send(response, 413, {error: 'Dữ liệu gửi lên quá lớn (tối đa 16 KB)'});
+    }
     let payload;
     try {
       payload = (raw.trim() && JSON.parse(raw)) || {};

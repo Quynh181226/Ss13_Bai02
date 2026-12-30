@@ -1,0 +1,399 @@
+﻿Branch: draft/break-release-gate
+Exit code: 1
+
+> release-gate
+> node scripts/release-gate.js
+
+====================================================
+  RELEASE GATE — KIEM TRA TRUOC KHI DUA WEB LEN MANG
+====================================================
+
+>>> [RUN] Build production bundle (vite build)
+
+> build
+> vite build
+
+[36mvite v7.1.5 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 34 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:  0.28 kB[22m
+[2mdist/[22m[35massets/index-CgUUFkXM.css  [39m[1m[2m  5.25 kB[22m[1m[22m[2m │ gzip:  1.54 kB[22m
+[2mdist/[22m[36massets/index-BELffVYL.js   [39m[1m[2m198.13 kB[22m[1m[22m[2m │ gzip: 62.39 kB[22m
+[32m✓ built in 731ms[39m
+<<< [PASS] Build production bundle (vite build)
+
+>>> [RUN] Baseline unit & API tests
+TAP version 13
+# Subtest: Booking API
+    # Subtest: creates a single booking and reflects it in bookings and room availability
+    ok 1 - creates a single booking and reflects it in bookings and room availability
+      ---
+      duration_ms: 23.6454
+      type: 'test'
+      ...
+    # Subtest: rejects invalid booking payloads with 400
+    ok 2 - rejects invalid booking payloads with 400
+      ---
+      duration_ms: 17.255
+      type: 'test'
+      ...
+    # Subtest: rejects overlapping bookings in the same room but allows adjacent slots and other rooms
+    ok 3 - rejects overlapping bookings in the same room but allows adjacent slots and other rooms
+      ---
+      duration_ms: 38.2576
+      type: 'test'
+      ...
+    # Subtest: handles weekly recurring bookings, validation, and partial conflicts
+    ok 4 - handles weekly recurring bookings, validation, and partial conflicts
+      ---
+      duration_ms: 32.6402
+      type: 'test'
+      ...
+    # Subtest: cancels a booking by status and frees the slot for re-booking
+    not ok 5 - cancels a booking by status and frees the slot for re-booking
+      ---
+      duration_ms: 31.5181
+      type: 'test'
+      location: 'E:\\Download\\homework-session-13-bank\\ex15\\app\\tests\\booking.api.test.js:255:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The expression evaluated to a falsy value:
+        
+          assert.ok(cancelledRecord)
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///E:/Download/homework-session-13-bank/ex15/app/tests/booking.api.test.js:286:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: cancels following occurrences in a weekly series
+    ok 6 - cancels following occurrences in a weekly series
+      ---
+      duration_ms: 22.3642
+      type: 'test'
+      ...
+    # Subtest: returns 404 when cancelling a non-existent booking
+    ok 7 - returns 404 when cancelling a non-existent booking
+      ---
+      duration_ms: 3.0427
+      type: 'test'
+      ...
+    # Subtest: (1) allows cancelling a booking that starts in the future
+    not ok 8 - (1) allows cancelling a booking that starts in the future
+      ---
+      duration_ms: 24.0822
+      type: 'test'
+      location: 'E:\\Download\\homework-session-13-bank\\ex15\\app\\tests\\booking.api.test.js:363:3'
+      failureType: 'testCodeFailure'
+      error: "Cannot read properties of undefined (reading 'status')"
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        TestContext.<anonymous> (file:///E:/Download/homework-session-13-bank/ex15/app/tests/booking.api.test.js:392:24)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked
+    ok 9 - (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked
+      ---
+      duration_ms: 25.2109
+      type: 'test'
+      ...
+    # Subtest: (3) cancelling following occurrences only cancels unstarted occurrences
+    ok 10 - (3) cancelling following occurrences only cancels unstarted occurrences
+      ---
+      duration_ms: 17.8737
+      type: 'test'
+      ...
+    # Subtest: returns 404 when rescheduling a non-existent booking
+    ok 11 - returns 404 when rescheduling a non-existent booking
+      ---
+      duration_ms: 2.2549
+      type: 'test'
+      ...
+    # Subtest: rejects invalid time ranges when rescheduling with 400
+    ok 12 - rejects invalid time ranges when rescheduling with 400
+      ---
+      duration_ms: 14.8605
+      type: 'test'
+      ...
+    # Subtest: rejects rescheduling a cancelled booking with 409 and keeps original times
+    not ok 13 - rejects rescheduling a cancelled booking with 409 and keeps original times
+      ---
+      duration_ms: 15.0903
+      type: 'test'
+      location: 'E:\\Download\\homework-session-13-bank\\ex15\\app\\tests\\booking.api.test.js:537:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        404 !== 409
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 409
+      actual: 404
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///E:/Download/homework-session-13-bank/ex15/app/tests/booking.api.test.js:566:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: rejects rescheduling a past or ongoing booking with 409 and keeps original times
+    ok 14 - rejects rescheduling a past or ongoing booking with 409 and keeps original times
+      ---
+      duration_ms: 21.2652
+      type: 'test'
+      ...
+    1..14
+not ok 1 - Booking API
+  ---
+  duration_ms: 515.7334
+  type: 'suite'
+  location: 'E:\\Download\\homework-session-13-bank\\ex15\\app\\tests\\booking.api.test.js:38:1'
+  failureType: 'subtestsFailed'
+  error: '3 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: date helpers
+    # Subtest: formatDateVN converts YYYY-MM-DD to DD/MM/YYYY
+    ok 1 - formatDateVN converts YYYY-MM-DD to DD/MM/YYYY
+      ---
+      duration_ms: 2.5476
+      type: 'test'
+      ...
+    # Subtest: formatDateVN handles empty or non-ISO values gracefully
+    ok 2 - formatDateVN handles empty or non-ISO values gracefully
+      ---
+      duration_ms: 0.2588
+      type: 'test'
+      ...
+    # Subtest: addDaysISO adds days across month and year boundaries
+    ok 3 - addDaysISO adds days across month and year boundaries
+      ---
+      duration_ms: 1.8299
+      type: 'test'
+      ...
+    # Subtest: generateWeeklyDates returns weekly ISO dates for the given week count
+    ok 4 - generateWeeklyDates returns weekly ISO dates for the given week count
+      ---
+      duration_ms: 1.5223
+      type: 'test'
+      ...
+    # Subtest: isBookingNotStarted checks future date and same-day start time
+    ok 5 - isBookingNotStarted checks future date and same-day start time
+      ---
+      duration_ms: 0.2378
+      type: 'test'
+      ...
+    # Subtest: isValidTimeRange validates HH:MM format and endTime > startTime
+    ok 6 - isValidTimeRange validates HH:MM format and endTime > startTime
+      ---
+      duration_ms: 0.2986
+      type: 'test'
+      ...
+    # Subtest: reads the current time as Vietnam time on any machine
+    ok 7 - reads the current time as Vietnam time on any machine
+      ---
+      duration_ms: 0.2697
+      type: 'test'
+      ...
+    1..7
+ok 2 - date helpers
+  ---
+  duration_ms: 8.77
+  type: 'suite'
+  ...
+# Subtest: Booking API safety
+    # Subtest: answers 400 and stays alive on broken JSON
+    ok 1 - answers 400 and stays alive on broken JSON
+      ---
+      duration_ms: 23.4362
+      type: 'test'
+      ...
+    # Subtest: rejects a title made of spaces only
+    ok 2 - rejects a title made of spaces only
+      ---
+      duration_ms: 6.2908
+      type: 'test'
+      ...
+    # Subtest: rejects a date that does not exist
+    ok 3 - rejects a date that does not exist
+      ---
+      duration_ms: 6.2369
+      type: 'test'
+      ...
+    # Subtest: rejects a room that does not exist
+    ok 4 - rejects a room that does not exist
+      ---
+      duration_ms: 5.4263
+      type: 'test'
+      ...
+    # Subtest: moves a booking to a free time
+    ok 5 - moves a booking to a free time
+      ---
+      duration_ms: 28.6791
+      type: 'test'
+      ...
+    # Subtest: refuses to move a booking onto another one
+    ok 6 - refuses to move a booking onto another one
+      ---
+      duration_ms: 28.1721
+      type: 'test'
+      ...
+    1..6
+ok 3 - Booking API safety
+  ---
+  duration_ms: 331.4116
+  type: 'suite'
+  ...
+1..3
+# tests 27
+# suites 3
+# pass 24
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 616.0899
+<<< [FAIL] Baseline unit & API tests (exit 1)
+
+>>> [RUN] Release Gate checks (5 gates, isolated temp DBs)
+TAP version 13
+# Subtest: Release Gate 1: Server stays alive on malformed/hostile input
+    # Subtest: rejects malformed JSON, non-object bodies, and invalid URL encoding without crashing
+    ok 1 - rejects malformed JSON, non-object bodies, and invalid URL encoding without crashing
+      ---
+      duration_ms: 29.481
+      type: 'test'
+      ...
+    # Subtest: rejects non-primitive roomId (e.g., array [1]) with 400 instead of crashing SQLite
+    ok 2 - rejects non-primitive roomId (e.g., array [1]) with 400 instead of crashing SQLite
+      ---
+      duration_ms: 5.274
+      type: 'test'
+      ...
+    1..2
+ok 1 - Release Gate 1: Server stays alive on malformed/hostile input
+  ---
+  duration_ms: 228.247
+  type: 'suite'
+  ...
+# Subtest: Release Gate 2: Oversized payloads and fields are rejected
+    # Subtest: rejects POST /api/bookings payload larger than 16 KB with 413
+    ok 1 - rejects POST /api/bookings payload larger than 16 KB with 413
+      ---
+      duration_ms: 6.2766
+      type: 'test'
+      ...
+    # Subtest: rejects oversized PATCH reschedule payload (> 16 KB) with 413
+    ok 2 - rejects oversized PATCH reschedule payload (> 16 KB) with 413
+      ---
+      duration_ms: 2.7536
+      type: 'test'
+      ...
+    # Subtest: rejects excessively long title (> 120 chars) or owner (> 60 chars) with 400
+    ok 3 - rejects excessively long title (> 120 chars) or owner (> 60 chars) with 400
+      ---
+      duration_ms: 5.934
+      type: 'test'
+      ...
+    1..3
+ok 2 - Release Gate 2: Oversized payloads and fields are rejected
+  ---
+  duration_ms: 158.8275
+  type: 'suite'
+  ...
+# Subtest: Release Gate 3: Results are independent of server timezone
+    # Subtest: computes identical Vietnam local date/time across UTC, US, and Japan timezones
+    ok 1 - computes identical Vietnam local date/time across UTC, US, and Japan timezones
+      ---
+      duration_ms: 0.3602
+      type: 'test'
+      ...
+    # Subtest: produces identical weekly booking dates and room slots under TZ=UTC, TZ=America/Los_Angeles, and TZ=Asia/Tokyo
+    ok 2 - produces identical weekly booking dates and room slots under TZ=UTC, TZ=America/Los_Angeles, and TZ=Asia/Tokyo
+      ---
+      duration_ms: 444.1736
+      type: 'test'
+      ...
+    1..2
+ok 3 - Release Gate 3: Results are independent of server timezone
+  ---
+  duration_ms: 444.7585
+  type: 'suite'
+  ...
+# Subtest: Release Gate 4: User data is never lost on cancel or edit
+    # Subtest: preserves booking record with all metadata when cancelled (no row deletion)
+    not ok 1 - preserves booking record with all metadata when cancelled (no row deletion)
+      ---
+      duration_ms: 20.6204
+      type: 'test'
+      location: 'E:\\Download\\homework-session-13-bank\\ex15\\app\\tests\\release-gate.test.js:265:3'
+      failureType: 'testCodeFailure'
+      error: 'Cancelled booking must NOT be deleted from database'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///E:/Download/homework-session-13-bank/ex15/app/tests/release-gate.test.js:291:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: preserves original booking on failed reschedule and preserves metadata on valid reschedule
+    ok 2 - preserves original booking on failed reschedule and preserves metadata on valid reschedule
+      ---
+      duration_ms: 28.2074
+      type: 'test'
+      ...
+    1..2
+not ok 4 - Release Gate 4: User data is never lost on cancel or edit
+  ---
+  duration_ms: 180.0757
+  type: 'suite'
+  location: 'E:\\Download\\homework-session-13-bank\\ex15\\app\\tests\\release-gate.test.js:256:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Release Gate 5: Production bundle & static path traversal protection
+    # Subtest: serves built frontend index.html and blocks path traversal outside dist/
+    ok 1 - serves built frontend index.html and blocks path traversal outside dist/
+      ---
+      duration_ms: 7.4796
+      type: 'test'
+      ...
+    1..1
+ok 5 - Release Gate 5: Production bundle & static path traversal protection
+  ---
+  duration_ms: 143.5141
+  type: 'suite'
+  ...
+1..5
+# tests 10
+# suites 5
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1233.6596
+<<< [FAIL] Release Gate checks (5 gates, isolated temp DBs) (exit 1)
+
+====================================================
+  KET QUA CONG KIEM: FAIL (2 buoc truot) — CHUA CHO LEN
+====================================================
+

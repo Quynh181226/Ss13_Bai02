@@ -1,0 +1,6 @@
+﻿* 07aefed (draft/break-release-gate) chore(draft): intentionally delete booking on cancel to test release gate
+* bc6b232 (HEAD -> master) fix: enforce request body size and field length limits
+* 4e99cb2 fix: prevent server crash on malformed roomId and unhandled errors
+* 1fc9731 test: add release gate specification and checks
+* 5a3670f chore: starting point
+

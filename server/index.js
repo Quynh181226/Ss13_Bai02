@@ -74,7 +74,8 @@ const serveFrontend = (request, response, pathname) => {
 };
 
 createServer(async (request, response) => {
-  const url = new URL(request.url, 'http://localhost');
+  try {
+    const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/api/health') {
     return send(response, 200, {ok: true});
   }
@@ -127,7 +128,11 @@ createServer(async (request, response) => {
 
     const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && addDaysISO(date, 0) === date;
     const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
-    const room = db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId) || 0);
+    const isValidRoomIdInput =
+      (typeof roomId === 'number' && Number.isInteger(roomId) && roomId > 0) ||
+      (typeof roomId === 'string' && /^\d+$/.test(roomId.trim()) && Number(roomId.trim()) > 0);
+    const parsedRoomId = isValidRoomIdInput ? Number(roomId) : 0;
+    const room = parsedRoomId ? db.prepare('SELECT id FROM rooms WHERE id = ?').get(parsedRoomId) : null;
     if (!room || !isFilled(owner) || !isFilled(title) || !isValidDate || !isValidTimeRange(startTime, endTime)) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
@@ -137,10 +142,10 @@ createServer(async (request, response) => {
     );
 
     if (!repeatWeekly) {
-      const clash = clashStmt.get(roomId, date, endTime, startTime);
+      const clash = clashStmt.get(parsedRoomId, date, endTime, startTime);
       if (clash) return send(response, 409, {error: 'Phòng đã có người đặt trong giờ này'});
       db.prepare("INSERT INTO bookings (room_id, owner, title, date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?, ?, 'booked')").run(
-        roomId, owner, title, date, startTime, endTime,
+        parsedRoomId, owner, title, date, startTime, endTime,
       );
       return send(response, 201, {ok: true});
     }
@@ -153,7 +158,7 @@ createServer(async (request, response) => {
     const conflictDates = [];
     const availableDates = [];
     for (const candidateDate of candidateDates) {
-      if (clashStmt.get(roomId, candidateDate, endTime, startTime)) {
+      if (clashStmt.get(parsedRoomId, candidateDate, endTime, startTime)) {
         conflictDates.push(candidateDate);
       } else {
         availableDates.push(candidateDate);
@@ -180,7 +185,7 @@ createServer(async (request, response) => {
     db.exec('BEGIN');
     try {
       for (const availableDate of availableDates) {
-        insertStmt.run(roomId, owner, title, availableDate, startTime, endTime, seriesId);
+        insertStmt.run(parsedRoomId, owner, title, availableDate, startTime, endTime, seriesId);
       }
       db.exec('COMMIT');
     } catch (error) {
@@ -298,4 +303,10 @@ createServer(async (request, response) => {
     }
   }
   return send(response, 404, {error: 'Không tìm thấy'});
+  } catch (err) {
+    if (!response.headersSent) {
+      return send(response, 500, {error: 'Lỗi hệ thống nội bộ'});
+    }
+    response.end();
+  }
 }).listen(port, () => console.log(`App listening on port ${port}`));
